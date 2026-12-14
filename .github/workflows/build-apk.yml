@@ -1,4 +1,3 @@
-
 name: Build Call Off Duty APK
 
 on:
@@ -35,6 +34,9 @@ jobs:
 
       - name: Créer Android
         run: npx cap add android
+
+      - name: Forcer l'écran en paysage
+        run: sed -i 's/android:name=".MainActivity"/android:name=".MainActivity" android:screenOrientation="landscape"/' android/app/src/main/AndroidManifest.xml
 
       - name: Synchroniser
         run: npx cap sync android
