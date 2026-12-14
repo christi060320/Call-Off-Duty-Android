@@ -1,3 +1,4 @@
+
 name: Build Call Off Duty APK
 
 on:
@@ -23,13 +24,14 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      - name: Installer Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          accept-android-sdk-licenses: true
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+
       - name: Installer les dépendances
         run: npm install
-
-      - name: Préparer Android
-        run: |
-          yes | sdkmanager --licenses
-          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Créer Android
         run: npx cap add android
