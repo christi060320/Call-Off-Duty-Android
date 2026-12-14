@@ -35,39 +35,6 @@ jobs:
       - name: Créer Android
         run: npx cap add android
 
-      - name: Préparer le logo rouge de l'application
-        run: |
-          if [ ! -f assets/icon.png ]; then echo "ERREUR: ajoute le logo dans assets/icon.png"; exit 1; fi
-          python3 -m pip install --quiet pillow
-          python3 - <<'PY'
-          from PIL import Image, ImageOps
-          from pathlib import Path
-          src = Image.open("assets/icon.png").convert("RGBA")
-          for density, size in {"mdpi":48,"hdpi":72,"xhdpi":96,"xxhdpi":144,"xxxhdpi":192}.items():
-              folder = Path(f"android/app/src/main/res/mipmap-{density}")
-              folder.mkdir(parents=True, exist_ok=True)
-              icon = ImageOps.fit(src, (size,size), method=Image.Resampling.LANCZOS)
-              icon.save(folder/"ic_launcher.png")
-              icon.save(folder/"ic_launcher_round.png")
-          res = Path("android/app/src/main/res")
-          d = res/"drawable"
-          d.mkdir(parents=True, exist_ok=True)
-          fg = Image.new("RGBA",(432,432),(0,0,0,0))
-          logo = ImageOps.contain(src,(360,360),method=Image.Resampling.LANCZOS)
-          fg.alpha_composite(logo,((432-logo.width)//2,(432-logo.height)//2))
-          fg.save(d/"ic_launcher_foreground.png")
-          anydpi = res/"mipmap-anydpi-v26"
-          anydpi.mkdir(parents=True,exist_ok=True)
-          xml = '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/ic_launcher_background"/><foreground android:drawable="@drawable/ic_launcher_foreground"/></adaptive-icon>'
-          (anydpi/"ic_launcher.xml").write_text(xml)
-          (anydpi/"ic_launcher_round.xml").write_text(xml)
-          values = res/"values"
-          values.mkdir(parents=True,exist_ok=True)
-          colors = values/"ic_launcher_background.xml"
-          colors.write_text('<resources><color name="ic_launcher_background">#A60016</color></resources>')
-          print("Icônes rouges installées dans les ressources Android.")
-          PY
-
       - name: Forcer l'écran en paysage
         run: sed -i 's/android:name=".MainActivity"/android:name=".MainActivity" android:screenOrientation="landscape"/' android/app/src/main/AndroidManifest.xml
 
@@ -130,6 +97,39 @@ jobs:
 
       - name: Synchroniser
         run: npx cap sync android
+
+      - name: Préparer le logo rouge de l'application
+        run: |
+          if [ ! -f assets/icon.png ]; then echo "ERREUR: ajoute le logo dans assets/icon.png"; exit 1; fi
+          python3 -m pip install --quiet pillow
+          python3 - <<'PY'
+          from PIL import Image, ImageOps
+          from pathlib import Path
+          src = Image.open("assets/icon.png").convert("RGBA")
+          for density, size in {"mdpi":48,"hdpi":72,"xhdpi":96,"xxhdpi":144,"xxxhdpi":192}.items():
+              folder = Path(f"android/app/src/main/res/mipmap-{density}")
+              folder.mkdir(parents=True, exist_ok=True)
+              icon = ImageOps.fit(src, (size,size), method=Image.Resampling.LANCZOS)
+              icon.save(folder/"ic_launcher.png")
+              icon.save(folder/"ic_launcher_round.png")
+          res = Path("android/app/src/main/res")
+          d = res/"drawable"
+          d.mkdir(parents=True, exist_ok=True)
+          fg = Image.new("RGBA",(432,432),(0,0,0,0))
+          logo = ImageOps.contain(src,(288,288),method=Image.Resampling.LANCZOS)
+          fg.alpha_composite(logo,((432-logo.width)//2,(432-logo.height)//2))
+          fg.save(d/"ic_launcher_foreground.png")
+          anydpi = res/"mipmap-anydpi-v26"
+          anydpi.mkdir(parents=True,exist_ok=True)
+          xml = '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/ic_launcher_background"/><foreground android:drawable="@drawable/ic_launcher_foreground"/></adaptive-icon>'
+          (anydpi/"ic_launcher.xml").write_text(xml)
+          (anydpi/"ic_launcher_round.xml").write_text(xml)
+          values = res/"values"
+          values.mkdir(parents=True,exist_ok=True)
+          colors = values/"ic_launcher_background.xml"
+          colors.write_text('<resources><color name="ic_launcher_background">#A60016</color></resources>')
+          print("Icônes rouges installées dans les ressources Android.")
+          PY
 
       - name: Compiler APK
         run: cd android && chmod +x gradlew && ./gradlew assembleDebug
