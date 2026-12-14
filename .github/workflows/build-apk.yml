@@ -101,6 +101,7 @@ jobs:
       - name: Préparer le logo rouge de l'application
         run: |
           if [ ! -f assets/icon.png ]; then echo "ERREUR: ajoute le logo dans assets/icon.png"; exit 1; fi
+          rm -f android/app/src/main/res/drawable-anydpi-v24/ic_launcher_foreground.xml
           python3 -m pip install --quiet pillow
           python3 - <<'PY'
           from PIL import Image, ImageOps
