@@ -63,7 +63,7 @@ jobs:
           (anydpi/"ic_launcher_round.xml").write_text(xml)
           values = res/"values"
           values.mkdir(parents=True,exist_ok=True)
-          colors = values/"ic_launcher_colors.xml"
+          colors = values/"ic_launcher_background.xml"
           colors.write_text('<resources><color name="ic_launcher_background">#A60016</color></resources>')
           print("Icônes rouges installées dans les ressources Android.")
           PY
