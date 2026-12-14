@@ -55,14 +55,12 @@ jobs:
               super.onCreate(savedInstanceState);
               handleAuthIntent(getIntent());
             }
-
             @Override
             public void onNewIntent(Intent intent) {
               super.onNewIntent(intent);
               setIntent(intent);
               handleAuthIntent(intent);
             }
-
             private void handleAuthIntent(Intent intent) {
               if (intent == null || intent.getData() == null) return;
               Uri data = intent.getData();
@@ -71,9 +69,7 @@ jobs:
               if (ticket == null || ticket.isEmpty()) return;
               String target = "https://call-off-duty.apps.bot-hosting.cloud/auth/exchange?ticket=" + Uri.encode(ticket);
               getWindow().getDecorView().postDelayed(() -> {
-                if (getBridge() != null && getBridge().getWebView() != null) {
-                  getBridge().getWebView().loadUrl(target);
-                }
+                if (getBridge() != null && getBridge().getWebView() != null) getBridge().getWebView().loadUrl(target);
               }, 1500);
             }
           }
@@ -90,8 +86,7 @@ jobs:
                           <data android:scheme="com.callofduty.game" android:host="auth" />
                       </intent-filter>
           '''
-          if 'android:host="auth"' not in s:
-              s = s.replace(needle, deep + needle, 1)
+          if 'android:host="auth"' not in s: s = s.replace(needle, deep + needle, 1)
           p.write_text(s)
           PY
 
@@ -101,7 +96,6 @@ jobs:
       - name: Préparer le logo rouge de l'application
         run: |
           if [ ! -f assets/icon.png ]; then echo "ERREUR: ajoute le logo dans assets/icon.png"; exit 1; fi
-          rm -f android/app/src/main/res/drawable-anydpi-v24/ic_launcher_foreground.xml
           python3 -m pip install --quiet pillow
           python3 - <<'PY'
           from PIL import Image, ImageOps
@@ -127,13 +121,18 @@ jobs:
           (anydpi/"ic_launcher_round.xml").write_text(xml)
           values = res/"values"
           values.mkdir(parents=True,exist_ok=True)
-          colors = values/"ic_launcher_background.xml"
-          colors.write_text('<resources><color name="ic_launcher_background">#A60016</color></resources>')
-          print("Icônes rouges installées dans les ressources Android.")
+          (values/"ic_launcher_background.xml").write_text('<resources><color name="ic_launcher_background">#A60016</color></resources>')
           PY
+          find android/app/src/main/res -type f -name '*ic_launcher_foreground*.xml' -delete
+          rm -rf android/app/src/main/res/drawable-anydpi-v24
+          echo "Icônes vectorielles par défaut supprimées."
+          if find android/app/src/main/res -type f -name '*ic_launcher_foreground*.xml' | grep -q .; then echo "ERREUR: icône vectorielle encore présente"; exit 1; fi
 
       - name: Compiler APK
-        run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+        run: |
+          find android/app/src/main/res -type f -name '*ic_launcher_foreground*.xml' -delete
+          rm -rf android/app/src/main/res/drawable-anydpi-v24
+          cd android && chmod +x gradlew && ./gradlew clean assembleDebug
 
       - name: Télécharger APK
         uses: actions/upload-artifact@v4
