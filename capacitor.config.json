@@ -1,0 +1,12 @@
+{
+  "appId": "com.callofduty.game",
+  "appName": "Call Off Duty",
+  "webDir": "www",
+  "server": {
+    "url": "https://call-off-duty.apps.bot-hosting.cloud",
+    "cleartext": false,
+    "allowNavigation": [
+      "call-off-duty.apps.bot-hosting.cloud"
+    ]
+  }
+}
