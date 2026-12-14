@@ -38,6 +38,63 @@ jobs:
       - name: Forcer l'écran en paysage
         run: sed -i 's/android:name=".MainActivity"/android:name=".MainActivity" android:screenOrientation="landscape"/' android/app/src/main/AndroidManifest.xml
 
+      - name: Configurer le retour Discord vers l'application
+        run: |
+          mkdir -p android/app/src/main/java/com/callofduty/game
+          cat > android/app/src/main/java/com/callofduty/game/MainActivity.java <<'EOF'
+          package com.callofduty.game;
+
+          import android.content.Intent;
+          import android.net.Uri;
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+            @Override
+            public void onCreate(Bundle savedInstanceState) {
+              super.onCreate(savedInstanceState);
+              handleAuthIntent(getIntent());
+            }
+
+            @Override
+            public void onNewIntent(Intent intent) {
+              super.onNewIntent(intent);
+              setIntent(intent);
+              handleAuthIntent(intent);
+            }
+
+            private void handleAuthIntent(Intent intent) {
+              if (intent == null || intent.getData() == null) return;
+              Uri data = intent.getData();
+              if (!"com.callofduty.game".equals(data.getScheme()) || !"auth".equals(data.getHost())) return;
+              String ticket = data.getQueryParameter("ticket");
+              if (ticket == null || ticket.isEmpty()) return;
+              String target = "https://call-off-duty.apps.bot-hosting.cloud/auth/exchange?ticket=" + Uri.encode(ticket);
+              getWindow().getDecorView().postDelayed(() -> {
+                if (getBridge() != null && getBridge().getWebView() != null) {
+                  getBridge().getWebView().loadUrl(target);
+                }
+              }, 1500);
+            }
+          }
+          EOF
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+          needle = '            <intent-filter>\n                <action android:name="android.intent.action.MAIN" />'
+          deep = '''            <intent-filter>
+                          <action android:name="android.intent.action.VIEW" />
+                          <category android:name="android.intent.category.DEFAULT" />
+                          <category android:name="android.intent.category.BROWSABLE" />
+                          <data android:scheme="com.callofduty.game" android:host="auth" />
+                      </intent-filter>
+          '''
+          if 'android:host="auth"' not in s:
+              s = s.replace(needle, deep + needle, 1)
+          p.write_text(s)
+          PY
+
       - name: Synchroniser
         run: npx cap sync android
 
